@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dm2727 - RNG</title>
+    <title>RanNum 2.2</title>
 
     <style>
     body{
@@ -141,6 +141,12 @@ button{
         font-weight:bold;
     }
 
+    #oddsTotal{
+        margin-top:10px;
+        font-weight:bold;
+        color:#1EB0F0;
+    }
+
     hr{
         margin:40px auto;
         max-width:800px;
@@ -195,7 +201,7 @@ button{
 
 <body>
 
-    <h1>Dm2727's RNG 2.1</h1>
+    <h1>RanNum 2.2</h1>
 
     <div id="rngpProject">
 
@@ -246,6 +252,10 @@ button{
     <button class="reset" onclick="resetList()">Reset</button>
 
     <div id="result">Unpicked!</div>
+
+    <div id="oddsTotal">
+    Total Odds: 100.00%
+</div>
 
     <hr>
 
@@ -308,19 +318,106 @@ button{
     </div>
 
     <script>
+    function updateOddsTotal() {
+    let total = 0;
+
+    document.querySelectorAll(".odds").forEach(box => {
+        total += parseFloat(box.value) || 0;
+    });
+
+    document.getElementById("oddsTotal").textContent =
+        "Total Odds: " + total.toFixed(2) + "%";
+}
+
+function rebalanceOdds(event) {
+
+    const changed = event.target;
+
+    let changedValue =
+        parseFloat(changed.value) || 0;
+
+    changedValue =
+        Math.max(0, Math.min(100, changedValue));
+
+    const allOdds =
+        [...document.querySelectorAll(".odds")];
+
+    const others =
+        allOdds.filter(box => box !== changed);
+
+    if (others.length === 0) {
+        changed.value = "100.00";
+        updateOddsTotal();
+        return;
+    }
+
+    const remaining = 100 - changedValue;
+
+    let assigned = 0;
+
+    others.forEach((box, index) => {
+
+        if (index === others.length - 1) {
+
+            box.value =
+                (remaining - assigned).toFixed(2);
+
+        } else {
+
+            const share =
+                parseFloat(
+                    (remaining / others.length).toFixed(2)
+                );
+
+            box.value =
+                share.toFixed(2);
+
+            assigned += share;
+        }
+
+    });
+
+    changed.value =
+        changedValue.toFixed(2);
+
+    updateOddsTotal();
+}
     const entriesDiv = document.getElementById("entries");
 
     function updateOdds() {
-        const entries = document.querySelectorAll(".entry");
 
-        if (entries.length === 0) return;
+    const entries =
+        document.querySelectorAll(".entry");
 
-        const chance = (100 / entries.length).toFixed(2);
+    if (entries.length === 0) return;
 
-        entries.forEach(entry => {
-            entry.querySelector(".odds").value = chance + "%";
-        });
-    }
+    const chance =
+        100 / entries.length;
+
+    let total = 0;
+
+    entries.forEach((entry, index) => {
+
+        const odds =
+            entry.querySelector(".odds");
+
+        if (index === entries.length - 1) {
+
+            odds.value =
+                (100 - total).toFixed(2);
+
+        } else {
+
+            const value =
+                parseFloat(chance.toFixed(2));
+
+            odds.value = value;
+            total += value;
+        }
+    });
+
+    updateOddsTotal();
+}
 
     function addEntry(name = "") {
         const div = document.createElement("div");
@@ -329,26 +426,37 @@ button{
         div.innerHTML = `
             <label>Name:</label>
             <input class="name" placeholder="Enter a name" value="${name}">
-            <input class="odds" type="text" readonly>
+            <input class="odds" type="number" min="0" max="100" step="0.01">
             <button class="remove">X</button>
         `;
 
         div.querySelector(".remove").onclick = () => {
-            div.remove();
-            updateOdds();
 
-            if (document.querySelectorAll(".entry").length === 0) {
-                document.getElementById("result").textContent =
-                    "No names added";
-            }
-        };
+    div.remove();
+
+    updateOdds();
+    updateOddsTotal();
+
+    if (document.querySelectorAll(".entry").length === 0) {
+
+        document.getElementById("result").textContent =
+            "No names added";
+
+        document.getElementById("oddsTotal").textContent =
+            "Total Odds: 0.00%";
+    }
+};
+        div.querySelector(".odds")
+    .addEventListener("input", rebalanceOdds);
 
         entriesDiv.appendChild(div);
         updateOdds();
     }
+        
 
     function resetList() {
         entriesDiv.innerHTML = "";
+        
         addEntry();
         document.getElementById("result").textContent = "Reset";
     }
@@ -395,63 +503,79 @@ button{
 
         result.classList.remove("rolling");
         result.textContent = "Picked: " + name;
-    }, 1000);
+    }, 500);
 }
 
     function generatePassword() {
 
-        const length =
-            parseInt(document.getElementById("passLength").value);
+    const result =
+        document.getElementById("passwordResult");
 
-        const upper =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const length =
+        parseInt(document.getElementById("passLength").value);
 
-        const lower =
-            "abcdefghijklmnopqrstuvwxyz";
+    const upper =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-        const symbols =
-            "!@#$%^&*()_+-=[]{}|;:,.<>?/\\~`£€¥¢§¶©®™°±÷×";
-            
-        const numbers =
-            "0123456789";
-        
-        const accentedupper =
-            "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝŸ";
-        
-        const accentedlower =
-            "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿ";
-        
-        let chars = "";
+    const lower =
+        "abcdefghijklmnopqrstuvwxyz";
 
-        if (document.getElementById("useUpper").checked) {
-            chars += upper;
+    const accentedupper =
+        "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝŸ";
+
+    const accentedlower =
+        "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿ";
+
+    const numbers =
+        "0123456789";
+
+    const symbols =
+        "!@#$%^&*()_+-=[]{}|;:,.<>?/\\~`£€¥¢§¶©®™°±÷×";
+
+    let chars = "";
+
+    if (document.getElementById("useUpper").checked)
+        chars += upper;
+
+    if (document.getElementById("useLower").checked)
+        chars += lower;
+
+    if (document.getElementById("useAccentedUpper").checked)
+        chars += accentedupper;
+
+    if (document.getElementById("useAccentedLower").checked)
+        chars += accentedlower;
+
+    if (document.getElementById("useNumbers").checked)
+        chars += numbers;
+
+    if (document.getElementById("useSymbols").checked)
+        chars += symbols;
+
+    if (chars.length === 0) {
+        result.textContent =
+            "Select at least one option";
+        return;
+    }
+
+    result.classList.add("rolling");
+
+    const animation = setInterval(() => {
+
+        let fakePassword = "";
+
+        for (let i = 0; i < length; i++) {
+            fakePassword +=
+                chars[Math.floor(Math.random() * chars.length)];
         }
 
-        if (document.getElementById("useLower").checked) {
-            chars += lower;
-        }
+        result.textContent = fakePassword;
 
-        if (document.getElementById("useSymbols").checked) {
-            chars += symbols;
-        }
-        
-        if (document.getElementById("useNumbers").checked) {
-            chars += numbers;
-        }
+    }, 25);
 
-        if (document.getElementById("useAccentedUpper").checked) {
-            chars += accentedupper;
-        }
+    setTimeout(() => {
 
-        if (document.getElementById("useAccentedLower").checked) {
-            chars += accentedlower;
-        }
-        
-        if (chars.length === 0) {
-            document.getElementById("passwordResult").textContent =
-                "Select at least one option";
-            return;
-        }
+        clearInterval(animation);
 
         let password = "";
 
@@ -460,10 +584,11 @@ button{
                 chars[Math.floor(Math.random() * chars.length)];
         }
 
-        document.getElementById("passwordResult").textContent =
-            password;
-    }
+        result.classList.remove("rolling");
+        result.textContent = password;
 
+    }, 500);
+}
     function copyPassword() {
 
         const password =
