@@ -197,6 +197,48 @@ button{
 
     <h1>Dm2727's RNG 2.1</h1>
 
+    <div id="rngpProject">
+
+    <h2>Save/Load</h2>
+
+    <input
+        id="rngpTitle"
+        type="text"
+        placeholder="Add a title"
+        style="width:300px;padding:10px;margin:5px;border-radius:8px;"
+    >
+
+    <br><br>
+
+    <textarea
+        id="rngpDescription"
+        placeholder="Add a description"
+        rows="4"
+        style="width:400px;padding:10px;margin:5px;border-radius:8px;"
+    ></textarea>
+
+    <br><br>
+
+    <button class="copy" onclick="saveRNGP()">
+        Save .rngp
+    </button>
+
+    <button class="roll" onclick="loadRNGP()">
+        Load .rngp
+    </button>
+
+    <input
+        type="file"
+        id="rngpFile"
+        accept=".rngp"
+        onchange="openRNGP(event)"
+        hidden
+    >
+
+</div>
+
+<br>
+
     <div id="entries"></div>
 
     <button class="add" onclick="addEntry()">Add a Name</button>
@@ -443,7 +485,92 @@ button{
                 alert("Failed to copy password");
             });
     }
+    function saveRNGP() {
 
+    const names = [];
+
+    document.querySelectorAll(".entry .name").forEach(input => {
+        if (input.value.trim() !== "") {
+            names.push(input.value.trim());
+        }
+    });
+
+    const rngp = {
+        filetype: "RNGP",
+        version: "2.1",
+        title: document.getElementById("rngpTitle").value,
+        description: document.getElementById("rngpDescription").value,
+        created: new Date().toISOString(),
+        names: names
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(rngp, null, 2)],
+        { type: "application/json" }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+
+    link.download =
+        (rngp.title.trim() || "Untitled") + ".rngp";
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+function loadRNGP() {
+    document.getElementById("rngpFile").click();
+}
+
+function openRNGP(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        try {
+
+            const data = JSON.parse(e.target.result);
+
+            if (data.filetype !== "RNGP") {
+                throw new Error("Invalid file");
+            }
+
+            document.getElementById("rngpTitle").value =
+                data.title || "";
+
+            document.getElementById("rngpDescription").value =
+                data.description || "";
+
+            entriesDiv.innerHTML = "";
+
+            if (data.names) {
+                data.names.forEach(name => {
+                    addEntry(name);
+                });
+            }
+
+            updateOdds();
+
+            document.getElementById("result").textContent =
+                "Loaded: " + (data.title || "Untitled");
+
+        } catch {
+
+            alert("Invalid RNGP file");
+
+        }
+    };
+
+    reader.readAsText(file);
+}
     addEntry();
     </script>
     <footer>
