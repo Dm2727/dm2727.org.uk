@@ -11,6 +11,45 @@
     <title>Dm2727 - RNG</title>
 
     <style>
+    body{
+    background:#121212;
+    color:#ffffff;
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+
+#entries{
+    max-width:700px;
+    margin:20px auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.name{
+    width:250px;
+    background:#2a2a2a;
+    color:white;
+}
+
+.odds{
+    background:#3a3a3a;
+    color:white;
+}
+
+#result{
+    margin-top:25px;
+    font-size:28px;
+    color:gold;
+    font-weight:bold;
+    min-height:40px;
+}
+
+.rolling{
+    color:#00ccff !important;
+    animation:flash .1
+        
     h1,h2{
         color:#00ccff;
     }
@@ -129,25 +168,25 @@
 
 <body>
 
-    <h1>RNG App 2.0</h1>
+    <h1>Dm2727's RNG 2.1</h1>
 
     <div id="entries"></div>
 
-    <button class="add" onclick="addEntry()">Add Name</button>
+    <button class="add" onclick="addEntry()">Add a Name</button>
     <button class="roll" onclick="roll()">Pick Random</button>
     <button class="reset" onclick="resetList()">Reset</button>
 
-    <div id="result">Unpicked</div>
+    <div id="result">Unpicked!</div>
 
     <hr>
 
-    <h2>Password Generator</h2>
+    <h2>Passwords</h2>
 
     <div id="passwordGenerator">
 
         <p>
             Password Length:
-            <input type="number" id="passLength" min="4" max="100" value="12">
+            <input type="number" id="passLength" min="4" max="100" value="20">
         </p>
 
         <div class="password-options">
@@ -164,12 +203,22 @@
 
             <label>
                 <input type="checkbox" id="useSymbols" checked>
-                Symbols (!@#$%^&*)
+                Symbols (!@#$%^&*()_+-=[]{}|;:,.<>?/\\~`£€¥¢§¶©®™°±÷×)
             </label>
             
             <label>
                 <input type="checkbox" id="useNumbers" checked>
                 Numbers (0-9)
+            </label>
+
+            <label>
+                <input type="checkbox" id="useAccentedUpper" checked>
+                Accented Uppercase Letters (ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝŸ)
+            </label>
+
+            <label>
+                <input type="checkbox" id="useAccentedLower" checked>
+                Accented Lowercase Letters (àáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿ)
             </label>
             
 
@@ -236,22 +285,49 @@
     }
 
     function roll() {
-        const items = [...document.querySelectorAll(".entry")];
+    const items = [...document.querySelectorAll(".entry")];
 
-        if (items.length === 0) {
-            document.getElementById("result").textContent =
-                "Add at least one name";
-            return;
-        }
+    if (items.length === 0) {
+        document.getElementById("result").textContent =
+            "Add at least one name";
+        return;
+    }
+
+    const validItems = items.filter(item =>
+        item.querySelector(".name").value.trim() !== ""
+    );
+
+    if (validItems.length === 0) {
+        document.getElementById("result").textContent =
+            "Add at least one name";
+        return;
+    }
+
+    const result = document.getElementById("result");
+
+    result.classList.add("rolling");
+
+    let animation = setInterval(() => {
+        const randomItem =
+            validItems[Math.floor(Math.random() * validItems.length)];
+
+        result.textContent =
+            randomItem.querySelector(".name").value.trim();
+    }, 50);
+
+    setTimeout(() => {
+        clearInterval(animation);
 
         const winner =
-            items[Math.floor(Math.random() * items.length)];
+            validItems[Math.floor(Math.random() * validItems.length)];
 
         const name =
-            winner.querySelector(".name").value.trim() || "null";
+            winner.querySelector(".name").value.trim();
 
-        document.getElementById("result").textContent =
-            "Picked: " + name;
+        result.classList.remove("rolling");
+        result.textContent = "Picked: " + name;
+    }, 1000);
+}
     }
 
     function generatePassword() {
@@ -266,11 +342,17 @@
             "abcdefghijklmnopqrstuvwxyz";
 
         const symbols =
-            "!@#$%^&*()_+-=[]{}|;:,.<>?";
+            "!@#$%^&*()_+-=[]{}|;:,.<>?/\\~`£€¥¢§¶©®™°±÷×";
             
         const numbers =
             "0123456789";
-            
+        
+        const accentedupper =
+            "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝŸ";
+        
+        const accentedlower =
+            "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿ";
+        
         let chars = "";
 
         if (document.getElementById("useUpper").checked) {
@@ -287,6 +369,14 @@
         
         if (document.getElementById("useNumbers").checked) {
             chars += numbers;
+        }
+
+        if (document.getElementById("useAccentedUpper").checked) {
+            chars += accentedupper;
+        }
+
+        if (document.getElementById("useAccentedLower").checked) {
+            chars += accentedlower;
         }
         
         if (chars.length === 0) {
