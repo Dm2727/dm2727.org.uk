@@ -29,31 +29,44 @@
       opacity: 0.8;
     }
 
-    /* ticker */
-    .ticker-wrapper {
-      background-color: #1EB0F0;
-      color: #fff;
-      overflow: hidden;
-      white-space: nowrap;
-      box-sizing: border-box;
-    }
+    /* Ticker wrapper */
+.ticker-wrapper {
+    background-color: #1EB0F0;
+    color: #fff;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+}
 
-    .ticker {
-      display: inline-block;
-      padding: 10px 0;
-      animation: ticker-scroll 7s linear infinite;
-    }
+/* Ticker wrapper */
+.ticker-wrapper {
+    background-color: #1EB0F0;
+    color: #fff;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+}
 
-    .ticker span {
-      margin-right: 50px;
-      font-size: 0.95rem;
-    }
+.ticker {
+    display: inline-block;
+    padding: 10px 0;
+    will-change: transform;
+    animation: ticker-scroll 18s linear infinite;
+}
 
-    @keyframes ticker-scroll {
-      0% { transform: translateX(100%); }
-      100% { transform: translateX(-100%); }
-    }
+.ticker span {
+    margin-right: 80px;
+    font-size: 0.95rem;
+}
 
+@keyframes ticker-scroll {
+    from {
+        transform: translate3d(100vw, 0, 0);
+    }
+    to {
+        transform: translate3d(-100%, 0, 0);
+    }
+}
     main {
       max-width: 900px;
       margin: 40px auto;
@@ -84,7 +97,7 @@
 </head>
 <body>
   <header>
-    <h1>Welcome to Dm2727's website</h1>
+    <h1>Welcome to Dm2727's website!</h1>
   </header>
 
   <div class="ticker-wrapper">
