@@ -4,8 +4,8 @@
 }
 
 @font-face {
-    font-family: 'Lunero Medium';
-    src: url('../fonts/LuneroMedium-3lWZG.ttf') format('truetype');
+    font-family: 'Cal Sans Medium';
+    src: url('../fonts/CalSansMedium-rvRzK') format('truetype');
 }
 
 h1, h2, h3 {
@@ -17,5 +17,5 @@ p,
 li,
 span,
 div {
-    font-family: 'Lunero Medium', sans-serif;
+    font-family: 'Cal Sans Medium', sans-serif;
 }
